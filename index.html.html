@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Request Approval · Case #041801-JT</title>
+<meta name="description" content="Romantic Request Approval page with sakura petals, music, and a photographic background.">
+<style>
+  :root{
+    --overlay: rgba(255,255,255,0.66); /* white veil for readability */
+    --ink:#2f2830;
+    --muted:#6f6770;
+    --accent:#e91e63;
+    --card:#ffffff;
+    --shadow:0 12px 36px rgba(0,0,0,.18);
+    --radius:22px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial;
+    color:var(--ink);
+    min-height:100vh;
+  }
+
+  /* ===== Background photo (Pexels) + veil ===== */
+  .bg{
+    position: fixed; inset:0; z-index:-2;
+    background: #f6e9f0; /* fallback */
+    background-image: url("https://images.pexels.com/photos/17336467/pexels-photo-17336467.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=1920&h=1200");
+    background-position:center; background-repeat:no-repeat; background-size:cover;
+    transition: filter .4s ease;
+  }
+  .bg::after{
+    content:""; position:absolute; inset:0; background:var(--overlay); z-index:1;
+    backdrop-filter: blur(2px);
+  }
+
+  /* ===== Layout / Card ===== */
+  .wrap{ position:relative; z-index:0; display:flex; justify-content:center; padding: clamp(22px, 5vw, 64px); }
+  .card{
+    width:min(900px, 96vw);
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding: clamp(22px, 4vw, 44px);
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(1.5px);
+  }
+  .title{ text-align:center; font-size: clamp(28px, 5.2vw, 44px); color:var(--accent); margin:8px 0 4px; font-weight:900; }
+  .case{ text-align:center; font-size:14px; color:var(--muted); margin-bottom:10px; letter-spacing:.3px; }
+  .divider{ height:1px; background:linear-gradient(90deg,transparent,#ffd1e1,transparent); margin: 14px 0 18px; }
+  .content{ max-width:72ch; margin:0 auto; font-size:17px; line-height:1.95; color:#3d3340; }
+  .content .part{ margin: 18px 0 26px; padding-bottom: 6px; }
+  .content .part + .part{ margin-top: 28px; }
+  .content .part p{ margin: 0 0 10px; }
+  .content .part:last-child p:last-child{ margin-bottom: 0; }
+  .content p{ margin:0 0 14px; }
+
+  .cta{ display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin-top: 22px; }
+  .btn{
+    appearance:none; border:none; border-radius:999px; padding:12px 22px;
+    font-size:16px; font-weight:800; color:#fff;
+    background: linear-gradient(180deg,#ff71a6,#e91e63);
+    box-shadow: 0 8px 18px rgba(233,30,99,.23);
+    cursor:pointer; transition: transform .08s ease, filter .2s ease;
+    animation: boing 1.6s infinite;
+  }
+  .btn-alt{ background: linear-gradient(180deg,#ffa1bf,#ff6fa3); animation-delay:.8s; }
+  .btn:hover{ filter:brightness(1.05); transform: translateY(-2px) scale(1.02); }
+  .btn:active{ transform: translateY(0) scale(.98); }
+  @keyframes boing{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+  .popup{
+    position: fixed; top:50%; left:50%; transform:translate(-50%,-50%) scale(.9);
+    background:#fff; border:1px solid #ffd1e1; border-radius:16px; padding:22px 20px;
+    box-shadow:0 22px 60px rgba(233,30,99,.25); text-align:center; font-size:18px;
+    opacity:0; transition: all .28s ease; z-index: 5; max-width:86vw;
+  }
+  .popup.show{ opacity:1; transform:translate(-50%,-50%) scale(1); }
+
+  /* ===== Petals: gentle background layer ===== */
+  .petal{
+    position: fixed; top:-10vh; z-index: -1; /* behind content */
+    width:18px; height:16px; opacity:.6; pointer-events:none;
+    transform: translateY(-10vh) rotate(0deg);
+    animation: fall linear forwards, sway ease-in-out infinite;
+  }
+  .petal::before{
+    content:""; position:absolute; inset:0;
+    background:
+      radial-gradient(circle at 40% 40%, #fff 0 18%, transparent 19% 100%),
+      radial-gradient(circle at 60% 60%, #fff 0 18%, transparent 19% 100%),
+      radial-gradient(ellipse at 50% 50%, #ffd1e6 0 60%, transparent 61% 100%);
+    border-radius:60%;
+    filter: drop-shadow(0 1px 2px rgba(233,30,99,.18));
+  }
+
+  /* ===== Petals: super bloom front (larger, fewer, quick) ===== */
+  .petal-front{
+    position: fixed; top:-10vh; z-index: 6; /* in front of the card */
+    width:24px; height:22px; opacity:.9; pointer-events:none;
+    transform: translateY(-10vh) rotate(0deg);
+    animation: fall linear forwards, swayFront ease-in-out infinite;
+  }
+  .petal-front::before{
+    content:""; position:absolute; inset:0;
+    background:
+      radial-gradient(circle at 40% 40%, #fff 0 18%, transparent 19% 100%),
+      radial-gradient(circle at 60% 60%, #fff 0 18%, transparent 19% 100%),
+      radial-gradient(ellipse at 50% 50%, #ff9ab7 0 60%, transparent 61% 100%);
+    border-radius:60%;
+    filter: drop-shadow(0 2px 3px rgba(233,30,99,.28));
+  }
+
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  @keyframes sway { 0%,100% { margin-left: 0; } 50% { margin-left: 26px; } }
+  @keyframes swayFront { 0%,100% { margin-left: 0; } 50% { margin-left: 34px; } }
+</style>
+</head>
+<body>
+  <!-- Background (fixed Pexels photo) -->
+  <div class="bg" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <div class="card" role="dialog" aria-labelledby="title" aria-describedby="desc">
+      <h1 id="title" class="title">🚨 Request Approval</h1>
+      <div class="case">Case #041801-JT</div>
+      <div class="divider"></div>
+
+      <div id="desc" class="content">
+<div class="part">
+  <p>The moment you opened this…</p>
+  <p>you’ve already given me your “yes.” 💌</p>
+</div>
+
+<div class="part">
+  <p>Since the very first day you appeared in my life,</p>
+  <p>the whole world has felt different.</p>
+</div>
+
+<div class="part">
+  <p>I want to wake up every morning and see your sleepy face first thing.</p>
+  <p>I want to sit across from you at breakfast,</p>
+  <p>walk beside you on our way to work,</p>
+  <p>come home with you in the evening,</p>
+  <p>and fall asleep with you in my arms every night.</p>
+  <p>That’s the only routine I want every single day, forever.</p>
+</div>
+
+<div class="part">
+  <p>You once told me you were afraid of falling in love,</p>
+  <p>because it feels like losing control.</p>
+  <p>But with you… it’s not just falling.</p>
+  <p>It’s surrendering completely, hopelessly, and willingly.</p>
+  <p>It’s like my entire universe has been rewritten around you,</p>
+  <p>and I don’t ever want the exit door.</p>
+  <p>From this moment on, my heart isn’t mine anymore</p>
+  <p>it’s yours, only yours, for eternity.</p>
+</div>
+
+<div class="part">
+  <p>You don’t ever have to be afraid of being the fool again.</p>
+  <p>Because to me, you are the most precious, irreplaceable person in my life.</p>
+  <p>And listen carefully, I will never, never let you go to anyone else.</p>
+  <p>No matter how hard anyone tries, you are mine,</p>
+  <p>and I’ll hold onto you with everything I have.</p>
+</div>
+
+<div class="part">
+  <p>By now, you already know what I’m asking, don’t you?</p>
+  <p>Be my partner?</p>
+  <p>Not just in work, not just in passing moments,</p>
+  <p>but my partner in every smile, every journey, every memory.</p>
+  <p><strong>From today until every day.</strong></p>
+</div>
+</div>
+
+      <div class="cta" aria-label="Response options">
+        <button class="btn" id="yesBtn">Absolutely Yes 💖</button>
+        <button class="btn btn-alt" id="shouldBtn">I Think We Should 💗</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="popup" id="popup" role="status" aria-live="polite">
+    Approved with Love 💖 From now on, my heart is yours completely and forever.
+  </div>
+
+  <!-- Hidden YouTube Player -->
+  <div style="position:fixed; width:1px; height:1px; bottom:-10px; right:-10px; overflow:hidden;">
+    <div id="player"></div>
+  </div>
+
+<script>
+  /* ===== Music (YouTube) ===== */
+  let ytReady=false, player, musicStarted=false;
+  const tag=document.createElement('script'); tag.src="https://www.youtube.com/iframe_api"; document.head.appendChild(tag);
+  window.onYouTubeIframeAPIReady = function(){ ytReady = true; };
+  function startMusic(){
+    if(musicStarted) return; musicStarted = true;
+    if(!ytReady){ setTimeout(startMusic, 200); return; }
+    if(!player){
+      player = new YT.Player('player', {
+        height: '1', width: '1', videoId: 'KYgxjGyqf98',
+        playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, modestbranding: 1, rel: 0, loop: 1, playlist: 'KYgxjGyqf98' },
+        events: { onReady: (e)=>{ try{ e.target.setVolume(68); e.target.playVideo(); e.target.unMute(); }catch(_){}} }
+      });
+    } else {
+      try{ player.playVideo(); player.unMute(); }catch(_){}
+    }
+  }
+
+  /* ===== Petals ===== */
+  function spawnPetal(front=false){
+    const el = document.createElement('div');
+    el.className = front ? 'petal-front' : 'petal';
+    el.style.left = Math.random()*100 + 'vw';
+    const fall = (front? 3.0 : 5.2) + Math.random()* (front ? 1.8 : 2.2);
+    const sway = (front? 2.0 : 3.2) + Math.random()* 1.8;
+    el.style.animationDuration = fall + 's, ' + sway + 's';
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), (fall+0.8)*1000);
+  }
+  function startBaseline(){
+    // gentle, sparse, larger petals behind content
+    setInterval(()=>spawnPetal(false), 900);
+    for(let i=0;i<14;i++) setTimeout(()=>spawnPetal(false), i*120);
+  }
+  function superBloom(){
+    // larger but fewer, quick vanish so text stays readable
+    for(let i=0;i<40;i++){
+      setTimeout(()=>spawnPetal(true), i*70);
+    }
+  }
+
+  /* ===== Popup ===== */
+  const popup = document.getElementById('popup');
+  function showPopup(text){
+    if(text) popup.textContent = text;
+    popup.classList.add('show');
+    setTimeout(()=>popup.classList.remove('show'), 3800);
+  }
+
+  /* ===== Buttons ===== */
+  document.getElementById('yesBtn').addEventListener('click', ()=>{
+    startMusic();
+    superBloom();
+    showPopup("Absolutely Yes 💖 From today and every day, we’re partners in everything.");
+  });
+  document.getElementById('shouldBtn').addEventListener('click', ()=>{
+    startMusic();
+    superBloom();
+    showPopup("I think we should 💗 Let’s write every memory together.");
+  });
+
+  // Kick off baseline petals
+  startBaseline();
+</script>
+</body>
+</html>
